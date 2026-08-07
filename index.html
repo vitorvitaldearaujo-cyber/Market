@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KraftMarket - Lista & Orçamento Inteligente</title>
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-hover: #b45309;
+            --success: #059669;
+            --danger: #dc2626;
+            --bg: #121212;
+            --card-bg: #1e1e1e;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border: #374151;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin: 0 0 4px 0;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Abas */
+        .tabs {
+            display: flex;
+            background: #262626;
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px; /* Mínimo 48px de altura para toque fácil */
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Orçamento */
+        .budget-card {
+            background: #252525;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .budget-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .budget-metric {
+            background: #1e1e1e;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .budget-metric-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .budget-metric-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background: #374151;
+            height: 10px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 6px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--success);
+            transition: width 0.3s ease, background-color 0.3s ease;
+            border-radius: 6px;
+        }
+
+        /* Formulários e Inputs (Altura mínima de toque) */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            height: 48px; /* Garantindo toque fácil */
+            padding: 0 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            box-sizing: border-box;
+            background: #121212;
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            min-height: 48px; /* Toque fácil */
+            padding: 0 16px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button.btn-secondary {
+            background-color: #4b5563;
+        }
+        button.btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        button.btn-danger {
+            background-color: var(--danger);
+        }
+        button.btn-danger:hover {
+            background-color: #b91c1c;
+        }
+
+        /* Supermercado Banner */
+        .market-banner {
+            background: #252525;
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .market-banner input {
+            border: none;
+            background: transparent;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--primary);
+            height: auto;
+            padding: 0;
+            outline: none;
+        }
+
+        /* Itens da Lista */
+        .category-section {
+            margin-bottom: 16px;
+        }
+
+        .category-title {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 4px;
+        }
+
+        .item-card {
+            background: #252525;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 48px; /* Toque fácil */
+        }
+
+        .item-card.completed {
+            background: #1a1a1a;
+            border-color: #2a2a2a;
+            opacity: 0.6;
+        }
+
+        .item-card.completed .item-name {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .item-info {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .item-name {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .item-details {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: #374151;
+            border: none;
+            cursor: pointer;
+            width: 44px;
+            height: 44px; /* Botão grande para toque fácil */
+            font-size: 1.1rem;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn:hover {
+            background: #4b5563;
+        }
+
+        /* Arquivadas */
+        .archive-card {
+            background: #252525;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+
+        .archive-title {
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1rem;
+        }
+
+        .archive-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin: 4px 0 10px 0;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="app-header">
+            <h1>🛒 DarkMarket PWA</h1>
+            <div class="subtitle">Lista inteligente, econômica e no modo escuro</div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('activeList')">Lista Atual</button>
+            <button class="tab-btn" onclick="switchTab('archives')">Histórico & Preços</button>
+        </div>
+
+        <div id="activeList" class="tab-content active">
+            
+            <div class="budget-card">
+                <div class="budget-grid">
+                    <div class="budget-metric">
+                        <div class="budget-metric-label">Total Gasto</div>
+                        <div class="budget-metric-value" id="displayTotalGeral">R$ 0,00</div>
+                    </div>
+                    <div class="budget-metric">
+                        <div class="budget-metric-label">Orçamento Limite</div>
+                        <div style="display: flex; align-items: center; gap: 4px; margin-top: 2px;">
+                            <span style="font-size: 0.9rem; color: var(--text-muted);">R$</span>
+                            <input type="number" step="1" id="budgetLimitInput" placeholder="Ex: 250" onchange="atualizarOrcamento()" style="height: 36px; padding: 0 8px; font-weight: bold;">
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: var(--text-muted);">
+                    <span id="budgetStatusText">Orçamento livre</span>
+                    <span id="totalItensQtd">0 itens</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="budgetProgressBar"></div>
+                </div>
+            </div>
+
+            <div class="market-banner">
+                <div>
+                    <label style="font-size: 0.65rem; margin:0;">Supermercado:</label>
+                    <input type="text" id="supermarketName" placeholder="Ex: Supermercado Popular" onchange="atualizarSupermercado()">
+                </div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 600;" id="currentDate"></div>
+            </div>
+
+            <div style="background: #252525; padding: 14px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px;">
+                <div class="form-group">
+                    <label>Adicionar Item (ex: 3x Leite)</label>
+                    <input type="text" id="quickInput" placeholder="Quantidade + Nome..." onkeypress="handleQuickInput(event)">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                    <div>
+                        <label>Qtd</label>
+                        <input type="text" id="inputQtd" value="1x">
+                    </div>
+                    <div>
+                        <label>Marca</label>
+                        <input type="text" id="inputMarca" placeholder="Opcional">
+                    </div>
+                    <div>
+                        <label>Preço Unit.</label>
+                        <input type="number" step="0.01" id="inputPreco" placeholder="0.00">
+                    </div>
+                </div>
+                <button onclick="adicionarItemDetalhado()">Adicionar Item</button>
+            </div>
+
+            <div id="listaContainer"></div>
+
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn-secondary" onclick="exportarLista()">Copiar Texto</button>
+                <button onclick="salvarEArquivarLista()">Fechar & Salvar</button>
+            </div>
+        </div>
+
+        <div id="archives" class="tab-content">
+            <h2 style="font-size: 1.1rem; color: var(--text); margin-top: 0;">Listas Arquivadas</h2>
+            <div id="archivesContainer"></div>
+
+            <div style="margin-top: 20px; padding: 14px; background: #252525; border: 1px solid var(--border); border-radius: 12px;">
+                <h3 style="margin-top: 0; color: var(--primary); font-size: 1rem;">⚖️ Comparador de Preços</h3>
+                <div class="form-group">
+                    <label>Lista A</label>
+                    <select id="selectListaA"></select>
+                </div>
+                <div class="form-group">
+                    <label>Lista B</label>
+                    <select id="selectListaB"></select>
+                </div>
+                <button onclick="compararListas()">Comparar Preços</button>
+                <div id="comparisonResult" style="margin-top: 12px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-top:0; color: var(--primary);">Editar Item</h3>
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" id="editName">
+            </div>
+            <div class="form-group">
+                <label>Quantidade</label>
+                <input type="text" id="editQtd">
+            </div>
+            <div class="form-group">
+                <label>Marca</label>
+                <input type="text" id="editMarca">
+            </div>
+            <div class="form-group">
+                <label>Preço Unitário (R$)</label>
+                <input type="number" step="0.01" id="editPreco">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 16px;">
+                <button class="btn-secondary" onclick="fecharModal()">Cancelar</button>
+                <button onclick="salvarEdicaoItem()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dicionarioCategorias = {
+            'leite': 'Laticínios', 'queijo': 'Laticínios', 'manteiga': 'Laticínios', 'iogurte': 'Laticínios',
+            'arroz': 'Grãos e Cereais', 'feijão': 'Grãos e Cereais', 'macarrão': 'Grãos e Cereais', 'café': 'Grãos e Cereais',
+            'maçã': 'Hortifrúti', 'banana': 'Hortifrúti', 'tomate': 'Hortifrúti', 'alface': 'Hortifrúti', 'batata': 'Hortifrúti',
+            'carne': 'Açougue', 'frango': 'Açougue', 'linguiça': 'Açougue',
+            'pão': 'Padaria', 'papel higiênico': 'Limpeza e Higiene', 'detergente': 'Limpeza e Higiene'
+        };
+
+        let listaAtual = JSON.parse(localStorage.getItem('darkMarket_listaAtual')) || {
+            supermercado: 'Supermercado',
+            data: new Date().toLocaleDateString('pt-BR'),
+            orcamentoLimite: 0,
+            itens: []
+        };
+
+        let historicoListas = JSON.parse(localStorage.getItem('darkMarket_historico')) || [];
+
+        document.getElementById('supermarketName').value = listaAtual.supermercado;
+        document.getElementById('currentDate').textContent = listaAtual.data;
+        if(listaAtual.orcamentoLimite > 0) document.getElementById('budgetLimitInput').value = listaAtual.orcamentoLimite;
+
+        renderizarLista();
+        atualizarSelectsComparacao();
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            if(tabId === 'archives') atualizarSelectsComparacao();
+        }
+
+        function categorizarItem(nome) {
+            const m = nome.toLowerCase().trim();
+            for (let chave in dicionarioCategorias) {
+                if (m.includes(chave)) return dicionarioCategorias[chave];
+            }
+            return 'Outros';
+        }
+
+        function atualizarSupermercado() {
+            listaAtual.supermercado = document.getElementById('supermarketName').value || 'Supermercado';
+            salvarEstado();
+        }
+
+        function atualizarOrcamento() {
+            const val = parseFloat(document.getElementById('budgetLimitInput').value);
+            listaAtual.orcamentoLimite = isNaN(val) ? 0 : val;
+            salvarEAtualizar();
+        }
+
+        function handleQuickInput(e) {
+            if (e.key === 'Enter') adicionarItemDetalhado();
+        }
+
+        function adicionarItemDetalhado() {
+            const quickText = document.getElementById('quickInput').value.trim();
+            let qtd = document.getElementById('inputQtd').value.trim() || "1x";
+            let marca = document.getElementById('inputMarca').value.trim();
+            let precoInput = document.getElementById('inputPreco').value;
+            let preco = precoInput ? parseFloat(precoInput) : 0;
+            let nomeItem = quickText;
+
+            if (quickText) {
+                const regexQtd = /^(\d+\s*x?\s*)(.+)$/i;
+                const match = quickText.match(regexQtd);
+                if (match) {
+                    qtd = match[1].trim();
+                    if (!qtd.includes('x')) qtd += 'x';
+                    nomeItem = match[2].trim();
+                }
+            } else {
+                return alert("Digite o nome do item!");
+            }
+
+            const categoria = categorizarItem(nomeItem);
+
+            listaAtual.itens.push({
+                id: Date.now() + Math.random(),
+                nome: nomeItem,
+                quantidade: qtd,
+                marca: marca || '-',
+                preco: preco,
+                categoria: categoria,
+                comprado: false
+            });
+
+            document.getElementById('quickInput').value = '';
+            document.getElementById('inputMarca').value = '';
+            document.getElementById('inputPreco').value = '';
+            document.getElementById('inputQtd').value = '1x';
+
+            salvarEAtualizar();
+        }
+
+        function alternarComprado(id) {
+            const item = listaAtual.itens.find(i => i.id === id);
+            if (item) {
+                item.comprado = !item.comprado;
+                salvarEAtualizar();
+            }
+        }
+
+        function removerItem(id) {
+            listaAtual.itens = listaAtual.itens.filter(i => i.id !== id);
+            salvarEAtualizar();
+        }
+
+        function abrirModalEdicao(id) {
+            const item = listaAtual.itens.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('editId').value = item.id;
+            document.getElementById('editName').value = item.nome;
+            document.getElementById('editQtd').value = item.quantidade;
+            document.getElementById('editMarca').value = item.marca === '-' ? '' : item.marca;
+            document.getElementById('editPreco').value = item.preco > 0 ? item.preco : '';
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function fecharModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        function salvarEdicaoItem() {
+            const id = parseFloat(document.getElementById('editId').value);
+            const item = listaAtual.itens.find(i => i.id === id);
+            if (item) {
+                item.nome = document.getElementById('editName').value.trim();
+                item.quantidade = document.getElementById('editQtd').value.trim();
+                item.marca = document.getElementById('editMarca').value.trim() || '-';
+                const p = document.getElementById('editPreco').value;
+                item.preco = p ? parseFloat(p) : 0;
+                item.categoria = categorizarItem(item.nome);
+            }
+            fecharModal();
+            salvarEAtualizar();
+        }
+
+        function salvarEstado() {
+            localStorage.setItem('darkMarket_listaAtual', JSON.stringify(listaAtual));
+        }
+
+        function salvarEAtualizar() {
+            salvarEstado();
+            renderizarLista();
+        }
+
+        function renderizarLista() {
+            const container = document.getElementById('listaContainer');
+            container.innerHTML = '';
+
+            if (listaAtual.itens.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: var(--text-muted); padding: 20px; font-size: 0.85rem;">Sua lista está vazia.</div>';
+                document.getElementById('displayTotalGeral').textContent = 'R$ 0,00';
+                document.getElementById('totalItensQtd').textContent = '0 itens';
+                atualizarBarraOrcamento(0);
+                return;
+            }
+
+            const agrupado = {};
+            let totalGeral = 0;
+
+            listaAtual.itens.forEach(item => {
+                const qMatch = item.quantidade.match(/(\d+)/);
+                const mult = qMatch ? parseInt(qMatch[1]) : 1;
+                totalGeral += (item.preco * mult);
+
+                if (!agrupado[item.categoria]) agrupado[item.categoria] = [];
+                agrupado[item.categoria].push(item);
+            });
+
+            document.getElementById('displayTotalGeral').textContent = `R$ ${totalGeral.toFixed(2)}`;
+            document.getElementById('totalItensQtd').textContent = `${listaAtual.itens.length} itens`;
+            atualizarBarraOrcamento(totalGeral);
+
+            for (let cat in agrupado) {
+                const section = document.createElement('div');
+                section.className = 'category-section';
+
+                const title = document.createElement('div');
+                title.className = 'category-title';
+                title.textContent = cat;
+                section.appendChild(title);
+
+                agrupado[cat].forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = `item-card ${item.comprado ? 'completed' : ''}`;
+
+                    const info = document.createElement('div');
+                    info.className = 'item-info';
+                    info.onclick = () => alternarComprado(item.id);
+
+                    const qMatch = item.quantidade.match(/(\d+)/);
+                    const mult = qMatch ? parseInt(qMatch[1]) : 1;
+                    const subtotalItem = item.preco > 0 ? `• R$ ${(item.preco * mult).toFixed(2)}` : '';
+
+                    info.innerHTML = `
+                        <div class="item-name">${item.quantidade} ${item.nome} ${item.comprado ? '✅' : ''}</div>
+                        <div class="item-details">Marca: <b>${item.marca}</b> | Unit: R$ ${item.preco.toFixed(2)} ${subtotalItem}</div>
+                    `;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'item-actions';
+                    actions.innerHTML = `
+                        <button class="icon-btn" onclick="abrirModalEdicao(${item.id})" title="Editar">✏️</button>
+                        <button class="icon-btn" onclick="removerItem(${item.id})" title="Excluir">🗑️</button>
+                    `;
+
+                    card.appendChild(info);
+                    card.appendChild(actions);
+                    section.appendChild(card);
+                });
+
+                container.appendChild(section);
+            }
+        }
+
+        function atualizarBarraOrcamento(totalAtual) {
+            const limite = listaAtual.orcamentoLimite;
+            const bar = document.getElementById('budgetProgressBar');
+            const statusTxt = document.getElementById('budgetStatusText');
+
+            if (limite <= 0) {
+                bar.style.width = '0%';
+                statusTxt.textContent = 'Orçamento livre';
+                bar.style.backgroundColor = 'var(--success)';
+                return;
+            }
+
+            const porcentagem = (totalAtual / limite) * 100;
+            bar.style.width = Math.min(porcentagem, 100) + '%';
+
+            if (porcentagem > 100) {
+                bar.style.backgroundColor = 'var(--danger)';
+                statusTxt.innerHTML = `<span style="color: var(--danger);">⚠️ Passou em R$ ${(totalAtual - limite).toFixed(2)}</span>`;
+            } else {
+                bar.style.backgroundColor = 'var(--success)';
+                statusTxt.textContent = `Restam R$ ${(limite - totalAtual).toFixed(2)}`;
+            }
+        }
+
+        function salvarEArquivarLista() {
+            if (listaAtual.itens.length === 0) return alert("A lista está vazia!");
+
+            if (confirm("Deseja fechar esta lista e salvá-la no histórico?")) {
+                let totalGeral = 0;
+                listaAtual.itens.forEach(i => {
+                    const qMatch = i.quantidade.match(/(\d+)/);
+                    const mult = qMatch ? parseInt(qMatch[1]) : 1;
+                    totalGeral += (i.preco * mult);
+                });
+
+                historicoListas.unshift({
+                    id: Date.now(),
+                    supermercado: listaAtual.supermercado,
+                    data: listaAtual.data,
+                    totalGasto: totalGeral,
+                    itens: [...listaAtual.itens]
+                });
+
+                localStorage.setItem('darkMarket_historico', JSON.stringify(historicoListas));
+
+                listaAtual = {
+                    supermercado: 'Supermercado',
+                    data: new Date().toLocaleDateString('pt-BR'),
+                    orcamentoLimite: 0,
+                    itens: []
+                };
+                document.getElementById('supermarketName').value = listaAtual.supermercado;
+                document.getElementById('currentDate').textContent = listaAtual.data;
+                document.getElementById('budgetLimitInput').value = '';
+                salvarEAtualizar();
+                alert("Lista salva com sucesso!");
+            }
+        }
+
+        function renderizarHistorico() {
+            const container = document.getElementById('archivesContainer');
+            container.innerHTML = '';
+
+            if (historicoListas.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem;">Nenhuma lista salva.</div>';
+                return;
+            }
+
+            historicoListas.forEach((hist, index) => {
+                const div = document.createElement('div');
+                div.className = 'archive-card';
+                div.innerHTML = `
+                    <div class="archive-title">${hist.supermercado}</div>
+                    <div class="archive-meta">Data: ${hist.data} | Total: <b>R$ ${hist.totalGasto.toFixed(2)}</b></div>
+                    <button class="btn-danger" style="padding: 6px; font-size: 0.75rem; width: auto; min-height: 36px;" onclick="excluirHistorico(${index})">Apagar</button>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function excluirHistorico(index) {
+            if (confirm("Apagar este registro?")) {
+                historicoListas.splice(index, 1);
+                localStorage.setItem('darkMarket_historico', JSON.stringify(historicoListas));
+                renderizarHistorico();
+                atualizarSelectsComparacao();
+            }
+        }
+
+        function atualizarSelectsComparacao() {
+            renderizarHistorico();
+            const selA = document.getElementById('selectListaA');
+            const selB = document.getElementById('selectListaB');
+            selA.innerHTML = '';
+            selB.innerHTML = '';
+
+            historicoListas.forEach((hist, idx) => {
+                const optText = `${hist.supermercado} (${hist.data}) - R$ ${hist.totalGasto.toFixed(2)}`;
+                selA.add(new Option(optText, idx));
+                selB.add(new Option(optText, idx));
+            });
+        }
+
+        function compararListas() {
+            const idxA = document.getElementById('selectListaA').value;
+            const idxB = document.getElementById('selectListaB').value;
+            const resDiv = document.getElementById('comparisonResult');
+
+            if (idxA === '' || idxB === '' || historicoListas.length < 2) {
+                resDiv.innerHTML = '<span style="color: var(--danger); font-size: 0.8rem;">Selecione duas listas para comparar.</span>';
+                return;
+            }
+
+            const listaA = historicoListas[idxA];
+            const listaB = historicoListas[idxB];
+
+            let html = `<table style="width:100%; font-size: 0.8rem; border-collapse: collapse;">`;
+            html += `<tr style="border-bottom: 1px solid var(--border); text-align: left;"><th style="padding:4px;">Item</th><th style="padding:4px;">${listaA.supermercado}</th><th style="padding:4px;">${listaB.supermercado}</th></tr>`;
+
+            listaA.itens.forEach(itemA => {
+                const itemB = listaB.itens.find(i => i.nome.toLowerCase() === itemA.nome.toLowerCase());
+                if (itemB) {
+                    html += `<tr style="border-bottom: 1px solid #2a2a2a;">
+                        <td style="padding:4px;">${itemA.nome}</td>
+                        <td style="padding:4px;">R$ ${itemA.preco.toFixed(2)}</td>
+                        <td style="padding:4px;">R$ ${itemB.preco.toFixed(2)}</td>
+                    </tr>`;
+                }
+            });
+            html += `</table>`;
+            resDiv.innerHTML = html;
+        }
+
+        function exportarLista() {
+            if (listaAtual.itens.length === 0) return alert("Lista vazia!");
+            let texto = `🛒 Lista - ${listaAtual.supermercado} (${listaAtual.data}):\n`;
+            listaAtual.itens.forEach(i => {
+                texto += `- ${i.quantidade} ${i.nome} (${i.marca}) | R$ ${i.preco.toFixed(2)}\n`;
+            });
+            navigator.clipboard.writeText(texto).then(() => alert("Copiado para a área de transferência!"));
+        }
+    </script>
+</body>
+</html>
